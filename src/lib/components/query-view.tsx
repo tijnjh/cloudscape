@@ -17,8 +17,11 @@ export function QueryView<T>({
 }) {
   const reduceMotion = useReducedMotion()
 
+  if (query.isLoading)
+    return <Spinner />
+
   return match(query, 'status', {
-    pending: () => <Spinner />,
+    pending: () => null,
     error: query => <ErrorDisplay error={query.error} />,
     success: query => (
       <motion.div

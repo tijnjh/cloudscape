@@ -43,9 +43,19 @@ export async function $api<TSchema extends v.GenericSchema>(
     .filter(Boolean)
     .join('')
 
-  const res = await (await fetch(url, baseInit)).json()
+  const response = await fetch(url, baseInit)
 
-  if (schema && import.meta.env.dev) {
+  if (!response.ok) {
+    throw new Error(
+      response.status === 429
+        ? 'This instance is rate limiting requests (429). Try again later or pick another instance.'
+        : `Request failed: ${response.status} ${response.statusText}`,
+    )
+  }
+
+  const res = await response.json()
+
+  if (schema && import.meta.env.DEV) {
     return v.parse(schema, res)
   }
 
